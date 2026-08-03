@@ -21,6 +21,8 @@ python download_data.py
 python prepare_votes.py
 python compute_similarities.py
 python export_pajek.py
+# ročni izračun Louvainovih particij v Pajku
+python analyze_partitions.py
 ```
 
 Ustvarjene datoteke se shranijo v mapo `data/`, ki ni vključena v repozitorij.
@@ -90,6 +92,38 @@ redu kratic v `people.csv`.
 
 Pri Pearsonovi podobnosti se pred gradnjo omrežja odstranijo nepozitivne
 korelacije, ker izvožena omrežja niso predznačena.
+
+## Louvainove particije
+
+Vsako izbrano omrežje `.net` odpri v Pajku in nad njim izvedi Louvainovo
+metodo. Pri analizi, za katero je bil pripravljen ta cevovod, so bile uporabljene
+naslednje nastavitve:
+
+- resolution: `1.0`;
+- number of restarts: `20`;
+- maximum iterations per restart: `20`;
+- maximum levels per iteration: `20`;
+- maximum repetitions per level: `50`.
+
+Particijo shrani v isto mapo kot omrežje in imenu omrežja dodaj
+`_louvain.clu`. Za omrežje `M2_jaccard_entropy_k10.net` je to na primer:
+
+```text
+data/pajek/k10/M2_jaccard_entropy_k10_louvain.clu
+```
+
+`analyze_partitions.py` samodejno najde vse tako poimenovane particije in
+ustvari:
+
+- `data/processed/partition_results.csv` z modularnostjo ter ujemanjem s
+  poslanskimi skupinami po ARI in NMI;
+- `data/processed/partition_comparisons.csv` z medsebojnimi primerjavami
+  particij pri istem `k` in primerjavami iste različice med različnimi
+  vrednostmi `k`.
+
+Pri vrednotenju se uporabljajo samo vozlišča z vsaj eno povezavo. Skripta
+obdela toliko particij, kolikor jih je uporabnik shranil; ni treba analizirati
+vseh izvoženih omrežij.
 
 Vrednosti `MANDATE_ID`, `HOUSE_ID`, časovni meji, `MIN_COMMON_VOTES` in
 `K_VALUES` so zapisane na začetku ustreznih skript in jih je mogoče neposredno
