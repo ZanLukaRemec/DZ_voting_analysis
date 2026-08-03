@@ -1,0 +1,96 @@
+# Cevovod za analizo glasovanj Državnega zbora RS
+
+Preprost cevovod prenese poimenska glasovanja IX. mandata Državnega zbora iz
+API-ja Parlameter, pripravi glasovalno matriko, izračuna podobnosti med poslanci
+in izvozi omrežja za program Pajek.
+
+## Zahteve
+
+- Python 3.10 ali novejši
+- internetna povezava za prenos podatkov
+- Pajek za nadaljnjo analizo omrežij
+
+Skripte uporabljajo samo Pythonovo standardno knjižnico.
+
+## Uporaba
+
+Skripte zaženi v naslednjem vrstnem redu:
+
+```powershell
+python download_data.py
+python prepare_votes.py
+python compute_similarities.py
+python export_pajek.py
+```
+
+Ustvarjene datoteke se shranijo v mapo `data/`, ki ni vključena v repozitorij.
+
+## Podatki
+
+Prenos uporablja API `https://data.parlameter.si/v3` in naslednji obseg:
+
+- mandat: `2` (IX. mandat);
+- organizacija: `137` (Državni zbor);
+- časovni interval: od 13. 5. 2022 do vključno 9. 4. 2026;
+- samo poimenska glasovanja z glasovnicami;
+- anonimna glasovanja niso vključena.
+
+`download_data.py` ustvari:
+
+- `data/raw/votes.csv`;
+- `data/raw/ballots.csv`;
+- `data/raw/people.csv`.
+
+Pri osebah je navedena zadnja zabeležena poslanska skupina v mandatu, ne nujno
+skupina ob času posameznega glasovanja.
+
+## Priprava glasovanj
+
+`prepare_votes.py` odstrani glasovanja o dnevnem redu, navzočnosti in
+proceduralnih predlogih. Odstrani tudi glasovanja, pri katerih med možnostmi
+`for`, `against` in `abstain` nista bili uporabljeni vsaj dve različni možnosti.
+Rezultat je `data/processed/vote_matrix.csv`.
+
+Prazen vnos v matriki pomeni, da za poslanca pri glasovanju ni uporabne
+glasovnice. Ne pomeni samodejno odsotnosti.
+
+## Modeli glasovanja
+
+`compute_similarities.py` uporabi šest modelov:
+
+| Model | Obravnava možnosti |
+|---|---|
+| M1 | za in proti; vzdržanost se izpusti |
+| M2 | za, proti in vzdržanost so ločene kategorije |
+| M3 | kot M2, z dodatno kategorijo odsotnosti |
+| M4 | vzdržanost se združi z glasom proti |
+| M5 | vzdržanost se združi z glasom za |
+| M6 | ordinalni zapis: proti = −1, vzdržan = 0, za = 1 |
+
+Za M1–M5 se izračunata SMC in povprečna kategorična Jaccardova podobnost. Za
+M6 se izračunata Pearsonov koeficient in ordinalno ujemanje. Vsaka mera je
+izračunana brez uteževanja in z uteževanjem glasovanj z normalizirano entropijo.
+Par poslancev se upošteva, če imata najmanj 100 skupnih uporabnih glasovanj.
+
+Rezultata sta:
+
+- `data/processed/similarities.csv`;
+- `data/processed/vote_entropy.csv`.
+
+## Izvoz za Pajek
+
+`export_pajek.py` za vsako kombinacijo modela, mere in uteževanja ustvari
+neusmerjeno unijsko omrežje k najbližjih sosedov. Privzete vrednosti so
+`k = 5`, `k = 10` in `k = 20`.
+
+Omrežja se shranijo v `data/pajek/k5`, `data/pajek/k10` in
+`data/pajek/k20`. Datoteka `data/pajek/groups.clu` vsebuje razvrstitev po
+zadnji zabeleženi poslanski skupini. Številke skupin sledijo abecednemu vrstnem
+redu kratic v `people.csv`.
+
+Pri Pearsonovi podobnosti se pred gradnjo omrežja odstranijo nepozitivne
+korelacije, ker izvožena omrežja niso predznačena.
+
+Vrednosti `MANDATE_ID`, `HOUSE_ID`, časovni meji, `MIN_COMMON_VOTES` in
+`K_VALUES` so zapisane na začetku ustreznih skript in jih je mogoče neposredno
+spremeniti.
