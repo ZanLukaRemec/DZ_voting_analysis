@@ -54,14 +54,19 @@ def write_network(path, people, edges, selected):
 
 
 def write_group_partition(path, people):
-    acronyms = sorted({person["group_acronym"] for person in people})
+    def group_key(person):
+        if person["group_acronym"] == "NeP":
+            return f"NeP:{person['person_id']}"
+        return person["group_acronym"]
+
+    acronyms = sorted({group_key(person) for person in people})
     group_number = {
         acronym: number for number, acronym in enumerate(acronyms, 1)
     }
     with path.open("w", encoding="utf-8", newline="\n") as file:
         file.write(f"*Vertices {len(people)}\n")
         for person in people:
-            file.write(f"{group_number[person['group_acronym']]}\n")
+            file.write(f"{group_number[group_key(person)]}\n")
 
 
 def main():

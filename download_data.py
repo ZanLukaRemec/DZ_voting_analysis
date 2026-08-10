@@ -104,8 +104,6 @@ def main():
 
     final_membership = {}
     for membership in memberships:
-        if membership["on_behalf_of"] is None:
-            continue
         person_id = membership["member"]
         previous = final_membership.get(person_id)
         if previous is None or (membership["start_time"] or "") > (
@@ -116,6 +114,7 @@ def main():
     group_ids = {
         membership["on_behalf_of"]
         for membership in final_membership.values()
+        if membership["on_behalf_of"] is not None
     }
     groups = {
         group_id: get_json(f"organizations/{group_id}/")
@@ -176,13 +175,20 @@ def main():
         membership = final_membership.get(person["id"])
         group_id = membership["on_behalf_of"] if membership else None
         group = groups.get(group_id, {})
+        unaffiliated = membership is not None and group_id is None
         people_rows.append(
             {
                 "person_id": person["id"],
                 "name": person["name"],
                 "group_id": group_id,
-                "group_name": group.get("name"),
-                "group_acronym": group.get("acronym"),
+                "group_name": (
+                    "Brez poslanske skupine"
+                    if unaffiliated
+                    else group.get("name")
+                ),
+                "group_acronym": (
+                    "NeP" if unaffiliated else group.get("acronym")
+                ),
             }
         )
 

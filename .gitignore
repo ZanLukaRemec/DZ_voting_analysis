@@ -3,5 +3,5 @@ __pycache__/
 .venv/
 .idea/
 .vscode/
-data/
-
+data/processed/
+data/pajek/

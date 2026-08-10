@@ -7,7 +7,7 @@ in izvozi omrežja za program Pajek.
 ## Zahteve
 
 - Python 3.10 ali novejši
-- internetna povezava za prenos podatkov
+- internetna povezava samo za nov prenos podatkov
 - Pajek za nadaljnjo analizo omrežij
 
 Skripte uporabljajo samo Pythonovo standardno knjižnico.
@@ -25,9 +25,21 @@ python export_pajek.py
 python analyze_partitions.py
 ```
 
-Ustvarjene datoteke se shranijo v mapo `data/`, ki ni vključena v repozitorij.
+Ustvarjene datoteke se shranijo v mapo `data/`. Repozitorij že vsebuje
+zamrznjeni surovi podatkovni posnetek, zato lahko korake od priprave glasovanj
+naprej izvedete brez ponovnega prenosa.
 
 ## Podatki
+
+Mapa `data/raw` vsebuje zamrznjeni posnetek prenosa, zaključenega 14. 7. 2026:
+
+- `votes.csv`;
+- `ballots.csv`;
+- `people.csv`.
+
+Posnetek omogoča ponovitev analize tudi, če se API ali podatki v njem pozneje
+spremenijo. Če želite podatke prenesti na novo, zaženite `download_data.py`, ki
+obstoječe datoteke v `data/raw` nadomesti z novim prenosom.
 
 Prenos uporablja API `https://data.parlameter.si/v3` in naslednji obseg:
 
@@ -44,7 +56,9 @@ Prenos uporablja API `https://data.parlameter.si/v3` in naslednji obseg:
 - `data/raw/people.csv`.
 
 Pri osebah je navedena zadnja zabeležena poslanska skupina v mandatu, ne nujno
-skupina ob času posameznega glasovanja.
+skupina ob času posameznega glasovanja. Osebe, ki so mandat končale brez
+poslanske skupine, imajo oznako `NeP`; v referenčni particiji je vsaka od njih
+samostojna, saj ne sestavljajo skupne formalne skupine.
 
 ## Priprava glasovanj
 
@@ -88,7 +102,8 @@ neusmerjeno unijsko omrežje k najbližjih sosedov. Privzete vrednosti so
 Omrežja se shranijo v `data/pajek/k5`, `data/pajek/k10` in
 `data/pajek/k20`. Datoteka `data/pajek/groups.clu` vsebuje razvrstitev po
 zadnji zabeleženi poslanski skupini. Številke skupin sledijo abecednemu vrstnem
-redu kratic v `people.csv`.
+redu kratic v `people.csv`; vsaka oseba z oznako `NeP` dobi svojo enoelementno
+skupino.
 
 Pri Pearsonovi podobnosti se pred gradnjo omrežja odstranijo nepozitivne
 korelacije, ker izvožena omrežja niso predznačena.
